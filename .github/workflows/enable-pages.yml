@@ -1,0 +1,23 @@
+name: Enable Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  pages: write
+  contents: read
+
+jobs:
+  enable:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Try to create GitHub Pages site
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "Trying workflow build type..."
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages" -f build_type=workflow && echo "Created with workflow" || true
+          echo "Trying legacy source..."
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages" -f "source[branch]=master" -f "source[path]=/" && echo "Created with legacy" || true
+          echo "Checking..."
+          gh api "repos/${GITHUB_REPOSITORY}/pages" || true
